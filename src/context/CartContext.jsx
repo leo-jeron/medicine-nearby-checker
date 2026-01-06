@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 
 const CartContext = createContext();
 
@@ -11,27 +11,48 @@ export const useCart = () => {
 };
 
 export const CartProvider = ({ children }) => {
-    const [cartItems, setCartItems] = useState([]);
+    const [cartItems, setCartItems] = useState(() => {
+        try {
+            const savedCart = localStorage.getItem('medicineCart');
+            return savedCart ? JSON.parse(savedCart) : [];
+        } catch (err) {
+            console.error("Failed to parse cart from localStorage:", err);
+            return [];
+        }
+    });
 
-    const addToCart = (medicine) => {
+    useEffect(() => {
+        try {
+            localStorage.setItem('medicineCart', JSON.stringify(cartItems));
+        } catch (err) {
+            console.error("Failed to save cart to localStorage:", err);
+        }
+    }, [cartItems]);
+
+    const addToCart = (newItem) => {
         setCartItems(prevItems => {
-            const existingItem = prevItems.find(item => item.id === medicine.id);
+            // Normalize item structure to ensure top-level properties exist
+            const normalizedItem = {
+                ...newItem,
+                id: newItem.id || (newItem.medicine?._id + (newItem.pharmacy?._id || '')),
+                name: newItem.name || newItem.medicine?.name,
+                brand: newItem.brand || newItem.medicine?.brand,
+                image: newItem.image || newItem.medicine?.image_url,
+                type: newItem.type || "Medicine"
+            };
 
-            if (existingItem) {
-                // If item already exists, increase quantity
-                return prevItems.map(item =>
-                    item.id === medicine.id
+            const existingItemIndex = prevItems.findIndex(item => item.id === normalizedItem.id);
+
+            if (existingItemIndex > -1) {
+                return prevItems.map((item, idx) =>
+                    idx === existingItemIndex
                         ? { ...item, quantity: item.quantity + 1 }
                         : item
                 );
             } else {
-                // Add new item with quantity 1
-                return [...prevItems, { ...medicine, quantity: 1 }];
+                return [...prevItems, { ...normalizedItem, quantity: 1 }];
             }
         });
-
-        // Show a brief notification (optional - can be enhanced)
-        console.log('Added to cart:', medicine.name);
     };
 
     const removeFromCart = (medicineId) => {
@@ -58,7 +79,14 @@ export const CartProvider = ({ children }) => {
 
     const getCartTotal = () => {
         return cartItems.reduce((total, item) => {
-            const price = parseFloat(item.price.replace('₹', ''));
+            let price = item.price;
+            if (typeof price === 'string') {
+                price = parseFloat(price.replace('₹', '').replace(',', ''));
+            } else if (typeof price === 'number') {
+                // already a number
+            } else {
+                price = 0;
+            }
             return total + (price * item.quantity);
         }, 0);
     };

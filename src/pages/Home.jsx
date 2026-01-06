@@ -1,11 +1,9 @@
 
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 
 const Home = () => {
     const [query, setQuery] = useState('');
-    const navigate = useNavigate();
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -271,19 +269,21 @@ const Home = () => {
 };
 
 const FeatureCard = ({ icon, title, desc }) => (
-    <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100">
-        <div className="text-4xl mb-6 bg-blue-50 w-16 h-16 flex items-center justify-center rounded-2xl">{icon}</div>
-        <h3 className="text-xl font-bold text-slate-800 mb-3">{title}</h3>
-        <p className="text-slate-500 leading-relaxed">{desc}</p>
+    <div className="bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-white/50 relative overflow-hidden group">
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent pointer-events-none"></div>
+        <div className="text-4xl mb-6 bg-blue-50/80 w-16 h-16 flex items-center justify-center rounded-2xl relative z-10">{icon}</div>
+        <h3 className="text-xl font-bold text-slate-800 mb-3 relative z-10">{title}</h3>
+        <p className="text-slate-500 leading-relaxed relative z-10">{desc}</p>
     </div>
 );
 
 const CategoryCard = ({ icon, title, color }) => (
-    <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition border border-slate-100 cursor-pointer group text-center hover:-translate-y-1">
-        <div className={`w-16 h-16 mx-auto ${color} rounded-full flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform`}>
+    <div className="bg-white/80 backdrop-blur-md p-6 rounded-xl shadow-sm hover:shadow-md transition border border-white/50 cursor-pointer group text-center hover:-translate-y-1 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent pointer-events-none"></div>
+        <div className={`w-16 h-16 mx-auto ${color} bg-opacity-90 rounded-full flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform relative z-10`}>
             {icon}
         </div>
-        <h3 className="font-semibold text-slate-700 group-hover:text-primary transition">{title}</h3>
+        <h3 className="font-semibold text-slate-700 group-hover:text-primary transition relative z-10">{title}</h3>
     </div>
 );
 
@@ -359,8 +359,8 @@ const MedicineCard = ({ medicine }) => {
                     <button
                         onClick={handleAddToCart}
                         className={`${added
-                                ? 'bg-green-500 text-white'
-                                : 'bg-primary/10 text-primary hover:bg-primary hover:text-white'
+                            ? 'bg-green-500 text-white'
+                            : 'bg-primary/10 text-primary hover:bg-primary hover:text-white'
                             } px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300`}
                     >
                         {added ? '✓ Added' : 'Add +'}

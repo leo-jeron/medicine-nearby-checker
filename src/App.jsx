@@ -10,7 +10,10 @@ import SearchResults from './pages/SearchResults';
 import MedicineDetails from './pages/MedicineDetails';
 import PharmacyDashboard from './pages/PharmacyDashboard';
 import Login from './pages/Login';
+import PharmacyLogin from './pages/PharmacyLogin';
 import Cart from './pages/Cart';
+import OrderSuccess from './pages/OrderSuccess';
+import PublicHistory from './pages/PublicHistory';
 
 function App() {
   return (
@@ -24,7 +27,10 @@ function App() {
               <Route path="/search" element={<SearchResults />} />
               <Route path="/medicine/:id" element={<MedicineDetails />} />
               <Route path="/cart" element={<Cart />} />
+              <Route path="/order-success" element={<OrderSuccess />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/pharmacy-login" element={<PharmacyLogin />} />
+              <Route path="/public-history" element={<PublicHistory />} />
               <Route
                 path="/dashboard"
                 element={

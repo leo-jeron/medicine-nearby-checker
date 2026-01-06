@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
 
 const MedicineDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { addToCart: addToCartGlobal } = useCart();
     const [medicine, setMedicine] = useState(null);
     const [stocks, setStocks] = useState([]);
     const [alternatives, setAlternatives] = useState([]);
@@ -40,29 +42,13 @@ const MedicineDetails = () => {
     }, [id]);
 
     const addToCart = (stock) => {
-        // Get existing cart from localStorage
-        const existingCart = JSON.parse(localStorage.getItem('medicineCart') || '[]');
-
-        // Check if this medicine from this pharmacy already exists
-        const existingItemIndex = existingCart.findIndex(
-            item => item.medicine._id === stock.medicine._id && item.pharmacy._id === stock.pharmacy._id
-        );
-
-        if (existingItemIndex > -1) {
-            // Update quantity
-            existingCart[existingItemIndex].quantity += 1;
-        } else {
-            // Add new item
-            existingCart.push({
-                medicine: medicine,
-                pharmacy: stock.pharmacy,
-                price: stock.price,
-                quantity: 1
-            });
-        }
-
-        // Save to localStorage
-        localStorage.setItem('medicineCart', JSON.stringify(existingCart));
+        // Use global cart context
+        addToCartGlobal({
+            medicine: medicine,
+            pharmacy: stock.pharmacy,
+            price: `₹${stock.price}`,
+            id: medicine._id + stock.pharmacy._id
+        });
 
         // Show feedback
         setAddedToCart(prev => ({ ...prev, [stock._id]: true }));
@@ -110,6 +96,11 @@ const MedicineDetails = () => {
                                     <div>
                                         <h4 className="font-bold text-slate-800">{stock.pharmacy.name}</h4>
                                         <p className="text-sm text-slate-500">{stock.pharmacy.address}</p>
+                                        {stock.last_updated && (
+                                            <p className="text-xs text-slate-400 mt-1">
+                                                Updated {new Date(stock.last_updated).toLocaleDateString()} {new Date(stock.last_updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            </p>
+                                        )}
                                     </div>
                                     <div className="flex items-center gap-4">
                                         <div className="text-right">
@@ -122,10 +113,10 @@ const MedicineDetails = () => {
                                             onClick={() => addToCart(stock)}
                                             disabled={stock.quantity === 0}
                                             className={`px-6 py-2 rounded-lg font-semibold transition ${addedToCart[stock._id]
-                                                    ? 'bg-green-500 text-white'
-                                                    : stock.quantity === 0
-                                                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                                                        : 'bg-primary hover:bg-sky-600 text-white'
+                                                ? 'bg-green-500 text-white'
+                                                : stock.quantity === 0
+                                                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                                    : 'bg-primary hover:bg-sky-600 text-white'
                                                 }`}
                                         >
                                             {addedToCart[stock._id] ? '✓ Added!' : stock.quantity === 0 ? 'Out of Stock' : 'Add to Cart'}

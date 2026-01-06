@@ -14,7 +14,7 @@ const Navbar = () => {
                 </Link>
                 <div className="flex items-center space-x-6">
                     <Link to="/" className="text-slate-600 hover:text-primary transition font-medium">Home</Link>
-                    <Link to="/dashboard" className="text-slate-600 hover:text-primary transition font-medium">For Pharmacies</Link>
+                    <Link to="/pharmacy-login" className="text-slate-600 hover:text-primary transition font-medium">For Pharmacies</Link>
 
                     {/* Cart Icon */}
                     <Link to="/cart" className="relative text-slate-600 hover:text-primary transition">
@@ -30,7 +30,8 @@ const Navbar = () => {
                         </div>
                     </Link>
 
-                    <Link to="/login" className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-sky-600 transition font-medium">Login</Link>
+                    <Link to="/public-history" className="text-slate-600 hover:text-primary transition">Public History</Link>
+                    <Link to="/login" className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-sky-600 transition">Login</Link>
                 </div>
             </div>
         </nav>

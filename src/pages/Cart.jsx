@@ -12,14 +12,15 @@ const Cart = () => {
             return;
         }
 
-        // Show success message
-        alert(`Order placed successfully! Total: ₹${getCartTotal().toFixed(2)}\n\nYour order will be delivered soon.`);
-
-        // Clear cart
-        clearCart();
-
-        // Navigate to home
-        navigate('/');
+        // Navigate to Order Success page with items
+        // Note: we don't clearCart() here, we let the Success page do it or handle it there
+        // to ensure we have data to display.
+        navigate('/order-success', {
+            state: {
+                orderItems: cartItems,
+                total: getCartTotal()
+            }
+        });
     };
 
     if (cartItems.length === 0) {
@@ -91,7 +92,11 @@ const Cart = () => {
 
                                         {/* Price */}
                                         <div className="text-xl font-bold text-slate-900">
-                                            {item.price} × {item.quantity} = ₹{(parseFloat(item.price.replace('₹', '')) * item.quantity).toFixed(2)}
+                                            {item.price} × {item.quantity} = ₹{(() => {
+                                                let p = item.price;
+                                                if (typeof p === 'string') p = parseFloat(p.replace('₹', '').replace(',', ''));
+                                                return (p * item.quantity).toFixed(2);
+                                            })()}
                                         </div>
 
                                         {/* Remove Button */}

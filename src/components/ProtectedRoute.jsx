@@ -19,7 +19,8 @@ const ProtectedRoute = ({ children, requirePharmacyOwner = false }) => {
 
     // Check if user is authenticated
     if (!isAuthenticated()) {
-        return <Navigate to="/login" replace />;
+        const loginPath = requirePharmacyOwner ? "/pharmacy-login" : "/login";
+        return <Navigate to={loginPath} replace />;
     }
 
     // Check if pharmacy owner role is required

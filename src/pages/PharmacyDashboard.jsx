@@ -18,20 +18,25 @@ const PharmacyDashboard = () => {
 
     useEffect(() => {
         if (!user || user.role !== 'pharmacy_owner') {
-            navigate('/login');
+            navigate('/pharmacy-login');
             return;
         }
 
-        // Fetch user's pharmacy (Mock logic: fetch all and take first belonging to user)
+        // Fetch user's pharmacy
         fetch('http://localhost:5000/api/pharmacies')
             .then(res => res.json())
             .then(data => {
-                // In real app, filter by owner_id properly or have an endpoint /my-pharmacy
-                // Here we just pick the first one for demo if we can't match ID easily (user.id vs _id)
-                // user.id from login response is user._id
-                const myPharma = data.find(p => p.owner_id === user.id);
-                if (myPharma) setPharmacyId(myPharma._id);
-                else if (data.length > 0) setPharmacyId(data[0]._id); // Fallback for seeds
+                console.log("All Pharmacies:", data);
+                console.log("Current User:", user);
+                const myPharma = data.find(p => p.owner_id === user.id || p.owner_id === user._id);
+
+                if (myPharma) {
+                    console.log("Found Pharmacy:", myPharma);
+                    setPharmacyId(myPharma._id);
+                } else if (data.length > 0) {
+                    console.warn("No specific pharmacy found for user, falling back to first one");
+                    setPharmacyId(data[0]._id); // Fallback for seeds
+                }
             });
 
     }, [user, navigate]);
@@ -46,6 +51,8 @@ const PharmacyDashboard = () => {
             setMedicines([]);
         }
     };
+
+    const [refreshCount, setRefreshCount] = useState(0);
 
     const handleUpdate = async (e) => {
         e.preventDefault();
@@ -64,6 +71,9 @@ const PharmacyDashboard = () => {
             });
             if (res.ok) {
                 setMsg('Stock Updated Successfully!');
+                // Trigger refresh of inventory list
+                setRefreshCount(c => c + 1);
+
                 // Reset form
                 setSelectedMed(null);
                 setQuery('');
@@ -146,11 +156,72 @@ const PharmacyDashboard = () => {
                         </div>
 
                         <button type="submit" className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-sky-600 transition">
-                            Update Stock
+                            Add / Update Stock
                         </button>
                     </form>
                 )}
             </div>
+
+            {/* Recently Managed Inventory Section */}
+            {pharmacyId && (
+                <div className="max-w-4xl mx-auto mt-12">
+                    <h2 className="text-2xl font-bold text-slate-800 mb-6">Recently Managed Inventory</h2>
+                    <InventoryList pharmacyId={pharmacyId} refreshTrigger={refreshCount} />
+                </div>
+            )}
+        </div>
+    );
+};
+
+const InventoryList = ({ pharmacyId, refreshTrigger }) => {
+    const [inventory, setInventory] = useState([]);
+
+    useEffect(() => {
+        if (!pharmacyId) return;
+        console.log("Fetching inventory for pharmacy:", pharmacyId);
+        fetch(`http://localhost:5000/api/stock/pharmacy/${pharmacyId}`)
+            .then(res => res.json())
+            .then(data => {
+                console.log("Inventory data received:", data);
+                if (Array.isArray(data)) {
+                    setInventory(data);
+                } else {
+                    console.error("Received non-array data for inventory:", data);
+                }
+            })
+            .catch(err => console.error("Error fetching inventory:", err));
+    }, [pharmacyId, refreshTrigger]);
+
+    if (inventory.length === 0) return <div className="text-slate-500">No inventory items found. Add some above!</div>;
+
+    return (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+            <table className="w-full text-left">
+                <thead className="bg-slate-50 border-b border-slate-100">
+                    <tr>
+                        <th className="p-4 font-semibold text-slate-600">Medicine</th>
+                        <th className="p-4 font-semibold text-slate-600">Price</th>
+                        <th className="p-4 font-semibold text-slate-600">Stock</th>
+                        <th className="p-4 font-semibold text-slate-600">Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {inventory.map(item => (
+                        <tr key={item._id} className="border-b border-slate-50 hover:bg-slate-50 transition">
+                            <td className="p-4 font-medium text-slate-800">{item.medicine?.name || 'Unknown'}</td>
+                            <td className="p-4 text-slate-600">₹{item.price}</td>
+                            <td className="p-4">
+                                <span className={`px-2 py-1 rounded text-xs font-bold ${item.quantity < 10 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
+                                    {item.quantity} units
+                                </span>
+                            </td>
+                            <td className="p-4 text-sm text-slate-500">
+                                {item.last_updated ? new Date(item.last_updated).toLocaleString() : 'N/A'}
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
         </div>
     );
 };
